@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<!-- TORRE NEGRA — B01 ONLY | 13 andares | Pântano | Parte 1 -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Torre Negra - Charco da Vida</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐺</text></svg>">
+<meta name="theme-color" content="#0d0d14">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ===== FLUXO: Capa → Nome ===== -->
+<div id="tela-capa" class="tela-fluxo">
+  <img src="img/img recursos/capa.jpg" class="fluxo-fundo" alt="Capa Torre Negra">
+  <div class="fluxo-escurecer"></div>
+  <h1 class="fluxo-titulo">TORRE<br>NEGRA</h1>
+  <div class="fluxo-botoes">
+    <button id="btn-capa-comecar" class="btn-fluxo" onclick="fluxoComecar()">▶ COMEÇAR</button>
+    <button id="btn-capa-continuar" class="btn-fluxo" onclick="fluxoContinuar()">▶ CONTINUAR</button>
+    <button id="btn-capa-novo" class="btn-fluxo btn-fluxo-perigo" onclick="fluxoNovoJogo()">↻ NOVO JOGO</button>
+  </div>
+</div>
+
+<div id="tela-nome" class="tela-fluxo" style="display:none">
+  <div class="fluxo-nome-caixa">
+    <h2>🐺 Como vai se chamar seu lobo?</h2>
+    <input id="fluxo-input-nome" maxlength="10" value="Skoll" placeholder="Skoll" onkeydown="if(event.key==='Enter') fluxoSalvarNome()">
+    <p class="fluxo-aviso">⚠️ O nome não dá pra mudar depois!</p>
+    <button class="btn-fluxo" onclick="fluxoSalvarNome()">CONFIRMAR →</button>
+  </div>
+</div>
+
+
+<div id="tela-tutorial" class="tela-fluxo" style="display:none">
+  <img src="img/img recursos/tutorial.webp" class="fluxo-tutorial-img" alt="Como jogar" onerror="if(!this.dataset.t){this.dataset.t='1';this.src='img/img recursos/tutorial.png';}else if(this.dataset.t==='1'){this.dataset.t='2';this.src='img/img recursos/tutorial.jpg';}">
+  <button class="btn-fluxo fluxo-tutorial-btn" onclick="fluxoFecharTutorial()">ENTENDI, BORA JOGAR →</button>
+</div>
+
+<div class="container-jogo" id="jogo-principal" style="display:none">
+  <div id="banner-notificacao">Notificação</div>
+
+  <!-- CABEÇALHO 2 linhas x 4 células -->
+  <div class="hud-topo hud-grade">
+    <div class="hud-celula" id="txt-ouro">🪙 Ouro: 300</div>
+    <div class="hud-celula"><div id="topo-andar-titulo" class="topo-titulo">ANDAR 1/13 — Charco da Vida</div></div>
+    <div class="hud-celula" id="txt-fragmentos">🌳 0/9</div>
+    <div class="hud-celula" id="txt-nivel">Lv 1</div>
+    <div class="hud-celula">❤️ HP: <span id="txt-hp">100/100</span></div>
+    <div class="hud-celula">🔵 MP: <span id="txt-mp">30/30</span></div>
+    <div class="hud-celula xp-celula">⭐ XP: <span id="txt-xp">0/50</span>
+      <div id="barra-xp" class="barra-xp"><div id="barra-xp-preench" class="barra-xp-preench"></div></div>
+    </div>
+    <div class="hud-celula hud-icones" onclick="abrirOpcoesB01()">⚙️ OPÇÕES</div>
+  </div>
+
+  <div class="abas abas-5x2">
+    <button class="aba-btn ativo" data-aba="Batalha" onclick="mudarAba('Batalha', this)">BATALHA</button>
+    <button class="aba-btn" data-aba="Status" onclick="mudarAba('Status', this)">STATUS</button>
+    <button class="aba-btn" data-aba="Loja" onclick="mudarAba('Loja', this)">SHOP</button>
+    <button class="aba-btn" data-aba="Missao" onclick="mudarAba('Missao', this)">MISSÃO</button>
+    <button class="aba-btn" data-aba="Mapa" onclick="mudarAba('Mapa', this)">MAPA</button>
+    <button class="aba-btn" data-aba="Ferreiro" onclick="mudarAba('Ferreiro', this)">🔨 FERREIRO</button>
+    <button class="aba-btn" data-aba="Cronicas" onclick="mudarAba('Cronicas', this)">📖 CRÔNICAS</button>
+    <button class="aba-btn" data-aba="Alquimia" onclick="mudarAba('Alquimia', this)">⚗️ ALQUIMIA</button>
+    <button class="aba-btn" data-aba="Inventario" onclick="mudarAba('Inventario', this)">🎒 INVENTÁRIO</button>
+    <button class="aba-btn" data-aba="Deuses" onclick="mudarAba('Deuses', this)">🏛️ DEUSES</button>
+  </div>
+
+  <!-- ABA BATALHA -->
+  <div id="aba-Batalha" class="aba-conteudo">
+    <div id="campo-batalha-visual">
+      <video id="video-fundo-batalha" src="img/img pantano/Floresta-Slime.mp4" autoplay muted loop playsinline></video>
+      <img id="sprite-skoll" src="img/img evolução/Skoll.png" alt="Skoll" onerror="if(!this.dataset.tentou){this.dataset.tentou='1';this.src='img/img evolução/Skoll.base.webp';}else{this.style.display='none';}">
+      <img id="sprite-inimigo" src="" alt="" style="display:none">
+    </div>
+    <!-- CARDS HP/MP — lado a lado, igual layout da print -->
+    <div id="barras-batalha">
+      <div class="card-batalha card-skoll">
+        <div class="card-titulo" id="barra-nome-skoll">🐺 Skoll (Lv. 1)</div>
+        <div class="card-linha"><span>HP: <b id="barra-num-hp-skoll">100/100</b></span></div>
+        <div class="barra-fundo"><div class="barra-preenchimento barra-hp" id="barra-hp-skoll"></div></div>
+        <div class="card-linha"><span>MP: <b id="barra-num-mp-skoll">30/30</b></span></div>
+        <div class="barra-fundo"><div class="barra-preenchimento barra-mp" id="barra-mp-skoll"></div></div>
+        <div class="card-passiva" id="barra-passiva-skoll">Linha: Base</div>
+      </div>
+      <div class="card-batalha card-mob">
+        <div class="card-titulo" id="barra-nome-mob">👾 Slime</div>
+        <div class="card-linha"><span>HP: <b id="barra-num-hp-mob">—</b></span></div>
+        <div class="barra-fundo"><div class="barra-preenchimento barra-hp-mob" id="barra-hp-mob"></div></div>
+        <div class="card-linha"><span>MP: <b id="barra-num-mp-mob">—</b></span></div>
+        <div class="barra-fundo"><div class="barra-preenchimento barra-mp" id="barra-mp-mob"></div></div>
+        <div class="card-passiva" id="barra-passiva-mob">Passiva: —</div>
+      </div>
+    </div>
+    <div id="txt-log-batalha">Prepare-se para lutar no Charco da Vida.</div>
+    <div id="atalhos-rapidos"></div>
+    <div id="atalhos-picker" style="display:none"></div>
+    <div id="botoes-habilidade">
+      <button class="btn-acao" id="btn-hab-1" onclick="usarHabilidade(1)">01 MORDIDA<br><small>Corpo | 0 MP</small></button>
+      <button class="btn-acao" id="btn-hab-2" onclick="usarHabilidade(2)">02 FAÍSCA<br><small>Distância | 0 MP</small></button>
+      <button class="btn-acao" id="btn-hab-3" onclick="usarHabilidade(3)">03 BRISA MÁGICA<br><small>Mágico | 0 MP</small></button>
+      <button class="btn-acao" id="btn-hab-4" onclick="usarHabilidade(4)">04 DESCANSO<br><small>Cura 20% HP | 5 MP</small></button>
+    </div>
+    <div id="linha-combo"><span>Combo</span><div class="orb-combo" id="orb-combo-1"></div><div class="orb-combo" id="orb-combo-2"></div><div class="orb-combo" id="orb-combo-3"></div></div>
+    <button class="btn-acao" id="btn-hab-5" style="display:none" onclick="usarGolpeComboB01()">05 ⚡ GOLPE COMBO<br><small>250% dano | 1x por batalha</small></button>
+    <div style="display:flex;gap:8px;">
+      <button id="btn-fugir" class="btn-acao" style="flex:1;" onclick="fugirBatalha()">🏃 FUGIR • -10% OURO</button>
+      <button class="btn-acao" id="btn-avancar" style="flex:1;" onclick="avancarAndar()">➡️ AVANÇAR</button>
+    </div>
+  </div>
+
+  <!-- ABA STATUS -->
+  <div id="aba-Status" class="aba-conteudo" style="display:none"><div id="status-conteudo"></div></div>
+  <!-- ABA INVENTÁRIO -->
+  <div id="aba-Inventario" class="aba-conteudo" style="display:none"><div id="grid-slots-inventario"></div></div>
+  <!-- ABA MISSÃO -->
+  <div id="aba-Missao" class="aba-conteudo" style="display:none"><div id="container-sub-missoes"></div><div id="container-sub-conquistas" style="display:none"></div></div>
+  <!-- ABA CRÔNICAS -->
+  <div id="aba-Cronicas" class="aba-conteudo" style="display:none">
+    <div class="cronicas-titulo" style="text-align:center;font-weight:bold;color:#f39c12;margin:4px 0;">📖 CRÔNICAS</div>
+    <div style="display:flex;gap:6px;margin:4px 0;">
+      <button class="sub-aba-btn ativo" id="btn-cronicas-fofo" onclick="mudarSubAbaCronicas('fofo')">📖 FOFOPÉDIA</button>
+      <button class="sub-aba-btn" id="btn-cronicas-arvore" onclick="mudarSubAbaCronicas('arvore')">🌳 ÁRVORE</button>
+      <button class="sub-aba-btn" id="btn-cronicas-ecos" onclick="mudarSubAbaCronicas('ecos')">🔮 ECOS DA TORRE</button>
+    </div>
+    <div id="cronicas-fofo">
+      <div id="fofo-resumo" style="text-align:center;font-size:12px;margin-top:6px;"></div>
+      <div id="fofo-lista"></div>
+    </div>
+    <div id="cronicas-arvore" style="display:none;">
+      <div id="arvore-resumo" style="text-align:center;font-size:12px;margin-top:6px;"></div>
+      <div id="arvore-grid"></div>
+      <div id="minitorre-conteudo"></div>
+    </div>
+    <div id="cronicas-ecos" style="display:none;">
+      <div id="ecos-conteudo"></div>
+    </div>
+  </div>
+  <!-- ABA DEUSES -->
+  <div id="aba-Deuses" class="aba-conteudo" style="display:none"><div id="deuses-conteudo"></div></div>
+  <!-- ABA LOJA (Aba 6) — travada na mini-torre, antídoto ANTES de entrar -->
+  <div id="aba-Loja" class="aba-conteudo" style="display:none"><div id="loja-conteudo"></div></div>
+  <!-- ABA CABANA (Aba 7) — 1 cabana antes de cada bioma, travada na mini-torre -->
+  <div id="aba-Cabana" class="aba-conteudo" style="display:none"><div id="cabana-conteudo">
+    <h3>🏕️ Cabana — Descanso</h3><p>Cura, buff e preparação. Só funciona no Andar 13 (Cabana do B01).</p>
+    <button class="btn-acao" onclick="renderizarCabanaB01();atualizarHUD();">🏕️ Descansar na Cabana</button>
+    <p style="font-size:12px;opacity:.8;">Andar atual: <span id="cabana-andar">1</span>/13</p>
+  </div></div>
+  <!-- ABA ALQUIMIA (Aba 10) — travada na mini-torre -->
+  <div id="aba-Alquimia" class="aba-conteudo" style="display:none"><div id="alquimia-conteudo">
+    <h3>⚗️ Alquimia — Combinar por sorte</h3><p>Teste combinações. Falha perde os itens. Receita descoberta salva no log.</p>
+    <button class="btn-acao" onclick="testarAlquimiaB01()">⚗️ Testar combinação (sorte)</button><div id="alquimia-log"></div>
+  </div></div>
+  <!-- ABA FERREIRO (Aba 11) — travada na mini-torre -->
+  <div id="aba-Ferreiro" class="aba-conteudo" style="display:none"><div id="ferreiro-conteudo">
+    <h3>🔨 Forja Ancestral — +1 a +9</h3><p>Pedras elementais até +3. Fundo: Yggdrasil com neve caindo.</p>
+    <p>Arma equipada: <span id="ferreiro-arma">—</span> | Nível de forja (teste): <span id="ferreiro-nivel">+0</span></p>
+    <button class="btn-acao" onclick="forjarTesteB01()">🔨 Forjar +1 (teste)</button>
+  </div></div>
+  <!-- ABA DEMO (Aba 12) — só arquivos congelados -->
+  <div id="aba-Demo" class="aba-conteudo" style="display:none"><div id="demo-conteudo">
+    <h3>🧪 DEMO — B01+B02+B03</h3><p>Aba limpa. Carrega SÓ os arquivos congelados, nenhum arquivo velho mesmo que esteja na pasta:</p>
+    <ul style="text-align:left;font-size:13px;"><li>01-core</li><li>10-batalha</li><li>08-visual</li><li>09-sala</li><li>07-fofopedia</li><li>12-mini-torre-B01</li><li>dados-B01</li><li>demo-total-39</li></ul>
+    <p style="font-size:12px;">⚠️ B01 é o foco até 100% testado. B02/B03 continuam fora.</p>
+  </div></div>
+  <div id="aba-Mapa" class="aba-conteudo" style="display:none"><div id="mapa-conteudo">
+    <h3>🗺️ Mapa — Charco da Vida (Midgard)</h3>
+    <p>Andares 01-10: slimes normais<br>Andar 11: Slime Xamã (mini-chefe)<br>Andar 12: Chefe<br>Andar 13: Cabana</p>
+    <p>Andar atual: <span id="mapa-andar">1</span>/13</p>
+  </div></div>
+</div>
+
+<div id="fofo-modal" class="fofo-modal" onclick="if(event.target===this) fecharFofopediaMob()">
+  <div class="fofo-modal-box"><div id="fofo-modal-conteudo"></div>
+  <button class="btn-acao" style="width:100%;margin-top:10px;" onclick="fecharFofopediaMob()">FECHAR ✕</button></div>
+</div>
+
+
+<div id="modal-opcoes" class="modal-menu-overlay" style="display:none;" onclick="if(event.target===this) fecharOpcoesB01()">
+  <div class="modal-menu-conteudo" style="max-width:340px;text-align:center;">
+    <h3>⚙️ OPÇÕES</h3>
+    <button class="btn-opcao" onclick="salvarJogoManual()">💾 Salvar</button>
+    <button class="btn-opcao" onclick="exportarSaveB01()">📤 Exportar save</button>
+    <button class="btn-opcao" onclick="document.getElementById('input-importar-save').click()">📥 Importar save</button>
+    <input type="file" id="input-importar-save" accept=".json,application/json" style="display:none" onchange="importarSaveB01(this)">
+    <button class="btn-opcao" onclick="abrirTutorialB01()">📖 Como Jogar</button>
+    <button class="btn-opcao" id="btn-opcao-som" onclick="alternarSom()">🔊 Efeitos: LIGADO</button>
+    <button class="btn-opcao" id="btn-opcao-musica" onclick="alternarMusicaB01()">🎵 Música: LIGADA</button>
+    <div class="opcao-slider-row"><span>🎵 Música</span><input type="range" id="slider-musica" min="0" max="100" value="50" oninput="definirVolumeMusicaB01(this.value/100)"></div>
+    <div class="opcao-slider-row"><span>🔊 Efeitos</span><input type="range" id="slider-efeitos" min="0" max="100" value="80" oninput="definirVolumeEfeitosB01(this.value/100)"></div>
+    <button class="btn-opcao btn-opcao-perigo" onclick="confirmarJogoNovo()">🧪 Apagar save e recomeçar</button>
+    <button class="btn-opcao" onclick="fecharOpcoesB01()">✖ Fechar</button>
+  </div>
+</div>
+
+
+<div id="modal-tutorial" class="modal-menu-overlay" style="display:none;" onclick="if(event.target===this) fecharTutorialB01()">
+  <div class="modal-menu-conteudo" style="max-width:380px;text-align:center;">
+    <img src="img/img recursos/tutorial.webp" class="fluxo-tutorial-img" alt="Como jogar" onerror="if(!this.dataset.t){this.dataset.t='1';this.src='img/img recursos/tutorial.png';}else if(this.dataset.t==='1'){this.dataset.t='2';this.src='img/img recursos/tutorial.jpg';}">
+    <button class="btn-opcao" onclick="fecharTutorialB01()">✖ Fechar</button>
+  </div>
+</div>
+
+<div id="modal-escolha-deus" class="modal-menu-overlay" style="display:none;">
+  <div class="modal-menu-conteudo" style="max-width:380px;">
+    <h3>🏛️ ESCOLHA SEU DEUS (LV 3)</h3>
+    <div id="grid-cartas-deuses"></div>
+  </div>
+</div>
+
+<div id="modal-inventario" class="modal-menu-overlay" style="display:none;">
+  <div class="modal-menu-conteudo" style="max-width:360px;">
+    <h3>🎒 INVENTÁRIO (25 ESPAÇOS)</h3>
+    <div id="grid-slots-inventario-modal"></div>
+    <button class="btn-menu-opcao btn-menu-fechar" onclick="fecharInventario()">✖ Fechar</button>
+  </div>
+</div>
+
+<!-- ===== ORDEM DE CARREGAMENTO — B01 ONLY | NÃO MUDAR ===== -->
+<script src="js/00-fluxo.js"></script>
+<script src="js/01-core.js"></script>
+<script src="js/dados-B01.js"></script>
+<script src="js/02-som.js"></script>
+<script src="js/03-missoes-alquimia.js"></script>
+<script src="js/04-atalhos-ferreiro.js"></script>
+<script src="js/05-cabana-deuses.js"></script>
+<script src="js/06-inventario-shop.js"></script>
+<script src="js/07-fofopedia.js"></script>
+<script src="js/08-visual.js"></script>
+<script src="js/09-sala.js"></script>
+<script src="js/10-batalha.js"></script>
+<script src="js/12-mini-torre-B01.js"></script>
+<!-- FIM — B02 / B03 NÃO CARREGAM AQUI. Ficam no backup até B01 estar 100%. -->
+</body>
+</html>
